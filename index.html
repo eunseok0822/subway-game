@@ -884,15 +884,12 @@ function charParts(D,pose,O){
  for(const q of[-1,1])rb(q*3.6-.62,q*3.6+.62,FD,FD+.04,9.05,9.55,mixc(sk,'#f0827e',.22),.22,H);
  /* ---------- 머리카락 ---------- */
  const hat=exv('cap')?'cap':exv('bcap')?'bcap':exv('beanie')?'beanie':exv('bucket')?'bucket':exv('beret')?'beret':null;
- const ln=D.ln||'s',LB={s:10.4,f:13.4,c:8.2,b:6.5,m:5.3,l:3.3}[ln],bk=exv('back')?+exv('back'):-2.5,long=ln!=='s'&&ln!=='f'&&!exv('back'),zT=hat?15.2:+(exv('top')||18.2),zH=18.2;
- {let bang=bangLine(hat?(long?'blunt@12.7':'flat@12.7'):D.bg||'flat');const ze=bang[0][1],ze2=bang[bang.length-1][1],sb=exv('fade')?14.4:Math.max(exv('back')?12.4:12.9,Math.min(ze,ze2));
-  if(long){const W=5.05,at=a=>{for(let i=0;i<bang.length-1;i++){const p=bang[i],q=bang[i+1];if(a>=p[0]&&a<=q[0]&&q[0]>p[0])return p[1]+(q[1]-p[1])*(a-p[0])/(q[0]-p[0])}return bang[0][1]};
-   bang=[[-E,LB],[-W,LB],[-W,at(-W)]].concat(bang.filter(p=>Math.abs(p[0])<W),[[W,at(W)],[W,LB],[E,LB]])}
-  const side=long?[[-4.95,LB],[4.95,LB]]:ln==='f'?[[-4.95,LB],[4.95,sb]]:[[-4.95,LB],[bk,LB],[bk,sb],[4.95,sb]];
+ const ln=D.ln||'s',LB={s:10.4,f:13.4,c:8.2,b:6.5,m:5.3,l:3.3}[ln],long=ln!=='s'&&ln!=='f',bk=long?-1.4:-2.5,zT=hat?15.2:+(exv('top')||18.2),zH=18.2;
+ {const bang=bangLine(hat?(long?'blunt@12.7':'flat@12.7'):D.bg||'flat');const ze=bang[0][1],ze2=bang[bang.length-1][1],sb=exv('fade')?14.4:long?Math.min(12.9,Math.max(12.4,Math.min(ze,ze2))):Math.max(12.9,Math.min(ze,ze2));
+  const side=ln==='f'?[[-4.95,LB],[4.95,sb]]:[[-4.95,LB],[bk,LB],[bk,sb],[4.95,sb]];
   shell(hair,bang,side,LB,zT,H);
   {const zf=zT-.25,fa=5.6,fb=-4.9;
-   if(long){rb(-fa,fa,fb,4.2,7.6,zf,hair,.2,H);rb(-fa,fa,fb,-2.35,LB+.05,7.8,hair,.2,H);for(const q of[-1,1])rb(q*4.85,q*fa,-2.4,4.2,LB+.05,7.8,hair,.15,H)}
-   else{rb(-fa,fa,fb,4.2,Math.min(sb,zf-.5),zf,hair,.2,H);rb(-fa,fa,fb,bk-.1,LB+.05,zf,hair,.2,H)}}
+   rb(-fa,fa,fb,4.2,Math.min(sb,zf-.5),zf,hair,.2,H);rb(-fa,fa,fb,bk-.1,LB+.05,zf,hair,.2,H)}
   if(exv('fade')){const fc=mixc(sk,hair,.55);rb(-5.12,5.12,-4.42,-1,10.6,14.6,fc,.3,H);for(const q of[-1,1])rb(q*4.9,q*5.14,-4.4,3.2,12.9,14.6,fc,.1,H)}}
  if(exv('curly')){for(let i=0;i<5;i++)rb(-5.75+i*2.3,-3.45+i*2.3,4.35,5.25,13.5+(i%2)*.35,zT-.5,hair,.55,H);
   for(const q of[-1,1])for(let j=0;j<4;j++)rb(q*5.25,q*5.95,-4.9+j*2.45,-2.45+j*2.45,13.2+(j%2)*.3,zT-.5,hair,.4,H)}
@@ -1081,7 +1078,7 @@ const CH64=[
 [SL,HY,'zig','s','twin:#ff9ab8','d','#f08aa8','',''],
 [SB,'#2a1c18','part','s','bun:-1.5 bunr:2.7 btn:#f4f4f4','d','#a8c8e8','',''],
 [ST,'#8a3a22','wisp','m','','d','#b8b860','',''],
-[ST,HY,'wisp','l','back:-1.4 dress','o','#6f8fd8','#f4f4f4',''],
+[ST,HY,'wisp','l','dress','o','#6f8fd8','#f4f4f4',''],
 [SD,HK,'part','m','buns2:#7a52b8 bag cuff:#6a4a3a','d','#7a52b8','',''],
 [SL,HK,'chop','s','glass','c','#1f2f55','',''],
 [ST,HN,'part','s','','h','#4f6a2f','',''],
