@@ -267,7 +267,7 @@ function sfx(n){if(!AC)return;try{(SFX[n]||[]).forEach(([f,s,d,ty,g])=>note(f,AC
 let EV=null,brakeAt=-1,stunU=0;const EVN={crowd:{n:'환승역 인파',led:'환승역 인파',m:'서 있는 승객이 많아요',v:'다음 역은 환승역입니다. 혼잡하오니 주의해 주십시오.'},brake:{n:'급정거 주의',led:'급정거 주의',m:'열차가 갑자기 멈출 수 있어요',v:'열차가 급정거할 수 있으니 손잡이를 꼭 잡아 주십시오.'},hot:{n:'에어컨 고장',led:'차내 더위',m:'스트레스가 더 빨리 올라요',v:'에어컨 고장으로 차내가 덥습니다. 양해 부탁드립니다.'},delay:{n:'열차 지연',led:'열차 지연',m:'다음 역까지 오래 걸려요',v:'앞 열차와의 간격 조정으로 잠시 지연되겠습니다.'}};
 function doBrake(){const L=npcs.filter(n=>!n.seated&&!n.tk);let shd=false;if(!me.sit){if(shieldN>0){shieldN=0;shd=true;itSlot()}else L.push(me)}L.sort((a,b)=>b.y-a.y);L.forEach(n=>{const ny=n.y+1;if(ny>=R||at(n.x,ny)||isSeat(n.x,ny))return;n.y=ny});if(ch==='w'&&!me.sit&&!shd){const ny=me.y+1;if(ny<R&&!at(me.x,ny)&&!isSeat(me.x,ny))me.y=ny}if(shd){toast('우산으로 버텼어요!','ok');return}if(!me.sit)stunU=clock+.6;sfx('bad');buzz([60,30,90]);toast('급정거! 몸이 밀렸어요','ev')}
 var SK={g0:.25,gs:.002,gr:.05,rf:.35,rc:3,c0:12,c1:2.5,fail:8,d0:.2,d1:1.6};
-/* 다음 역 전환(문 닫힘→열림), 지는 순간, 승객이 걷는 길 */
+/* 다음 역 전환(잠깐 어두워지고 역 이름), 지는 순간, 승객이 걷는 길 */
 let TR=null,loseT=0,preEV;const TRC0=.38,TRH=.55,TRO=.42,LOSE=1.7,ez=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
 function walkOn(n,pts,sp,wait){n.wp=pts;n.ws=sp;n.ww=wait||0}
 function stepWalk(n,dt){if(n.ww>0){n.ww-=dt;return}let d=n.ws*dt;while(d>0&&n.wp.length){const q=n.wp[0],dx=q[0]-n.px,dy=q[1]-n.py,l=Math.hypot(dx,dy);if(l<=d){n.px=q[0];n.py=q[1];n.wp.shift();d-=l}else{n.px+=dx/l*d;n.py+=dy/l*d;d=0}}if(!n.wp.length)n.wp=null}
@@ -549,20 +549,11 @@ function update(dt){if(TR&&state!=='play')TR=null;if(TR&&trStep(dt))return;if(lo
   if(pt<=0&&!TR){if(stress>=100)return lose();if(after==='no'||TUT){rd++;startRound(after==='no')}else TR={t:0,sw:0}}}}
 function trStep(dt){TR.t+=dt;if(TR.t<TRC0)return false;if(!TR.sw){TR.sw=1;TR.t=TRC0;rd++;startRound(false)}if(TR.t>=TRC0+TRH+TRO){TR=null;return false}return true}
 function rrp(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
-function drawTR(){if(!TR||state!=='play')return;const c=tv.getContext('2d'),T=TR.t,L=LINES[line],S=SKs(),k=tv.width/W,cl=T<TRC0?ez(T/TRC0):T<TRC0+TRH?1-.007*Math.sin(Math.min(1,(T-TRC0)/.12)*Math.PI):1-ez((T-TRC0-TRH)/TRO);
- const sg=Math.min(1,(T-TRC0)/.16),so=1-Math.max(0,Math.min(1,(T-TRC0-TRH+.08)/.16)),nm=stn(rd),cy=H*.47;
- c.save();c.scale(k,k);
- const w=W/2,wy=H*.13,wh=H*.24;
- for(const s of[-1,1]){c.save();c.translate(s<0?-w*(1-cl):w+w*(1-cl),0);const ed=s<0?w:0,g=c.createLinearGradient(0,0,w,0);g.addColorStop(s<0?0:1,sh(S.door,.86));g.addColorStop(.5,S.door);g.addColorStop(s<0?1:0,sh(S.door,.93));
-  c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=14*k;c.fillStyle=g;c.fillRect(0,-4,w,H+8);c.shadowBlur=0;
-  const x0=s<0?26:20,ww=w-46;rrp(c,x0-5,wy-5,ww+10,wh+10,22);c.fillStyle=sh(S.door,.78);c.fill();rrp(c,x0,wy,ww,wh,18);c.fillStyle='#1d2129';c.fill();c.save();c.clip();c.fillStyle='rgba(255,255,255,.09)';c.beginPath();c.moveTo(x0+ww*.12,wy+wh);c.lineTo(x0+ww*.62,wy);c.lineTo(x0+ww*.86,wy);c.lineTo(x0+ww*.36,wy+wh);c.fill();c.restore();
-  rrp(c,x0-5,H*.6,ww+10,H*.32,16);c.strokeStyle=sh(S.door,.84);c.lineWidth=2.5;c.stroke();
-  c.fillStyle='#24272d';c.fillRect(s<0?ed-4:-1,-4,5,H+8);c.fillStyle=L.c;c.fillRect(0,cy-15,w-(s<0?4:0),30);if(s>0){c.fillStyle='#24272d';c.fillRect(-1,cy-15,5,30)}c.restore()}
- if(T>=TRC0&&so>0){c.globalAlpha=so;const z=T<TRC0+.2?.86+.14*(1+1.4*Math.pow(sg-1,3)+.4*Math.pow(sg-1,2)):1;c.translate(W/2,cy);c.scale(z,z);c.translate(-W/2,-cy);c.globalAlpha=Math.min(1,sg*2.5)*so;trSign(c,L,nm,cy)}
- c.restore()}
+function drawTR(){if(!TR||state!=='play')return;const c=tv.getContext('2d'),T=TR.t,k=tv.width/W,sg=ez((T-TRC0)/.16)*(1-Math.max(0,Math.min(1,(T-TRC0-TRH+.08)/.16)));
+ c.save();c.scale(k,k);c.globalAlpha=T<TRC0?ez(T/TRC0):T<TRC0+TRH?1:1-ez((T-TRC0-TRH)/TRO);c.fillStyle='#14161b';c.fillRect(0,0,W,H);if(sg>0){c.globalAlpha=sg;trSign(c,LINES[line],stn(rd),H*.47)}c.restore()}
 function trSign(c,L,nm,cy){let fs=36;const F=n=>c.font=`700 ${n}px HyeminF,HyeminIn,sans-serif`;F(fs);let w=c.measureText(nm).width;while(w>W-120&&fs>18){F(--fs);w=c.measureText(nm).width}const bw=Math.max(190,w+68),bh=88;
- c.shadowColor='rgba(0,0,0,.3)';c.shadowBlur=12*tv.width/W;c.shadowOffsetY=4*tv.width/W;
- rrp(c,W/2-bw/2,cy-bh/2,bw,bh,bh/2);c.fillStyle=L.c;c.fill();c.shadowColor='transparent';rrp(c,W/2-bw/2+6,cy-bh/2+6,bw-12,bh-12,bh/2-6);c.fillStyle='#fff';c.fill();c.textAlign='center';c.textBaseline='middle';c.fillStyle='#2b3a5c';c.fillText(nm,W/2,cy+1)}
+ c.fillStyle=L.c;c.fillRect(0,cy-13,W,26);
+ rrp(c,W/2-bw/2,cy-bh/2,bw,bh,bh/2);c.fillStyle=L.c;c.fill();rrp(c,W/2-bw/2+6,cy-bh/2+6,bw-12,bh-12,bh/2-6);c.fillStyle='#fff';c.fill();c.textAlign='center';c.textBaseline='middle';c.fillStyle='#2b3a5c';c.fillText(nm,W/2,cy+1)}
 function drawLose(){if(!(loseT>0)||state!=='play')return;const e=LOSE-loseT,c=tv.getContext('2d'),k=tv.width/W,q=P3(me.px+.5,me.py+.5,1.05),h=P3(me.px+.5,me.py+.5,1.75),u=q[2],z=1+.45*ez(e/.55),ox=q[0]/W*100,oy=q[1]/H*100;
  cv.style.transformOrigin=tv.style.transformOrigin=ox+'% '+oy+'%';cv.style.transform=tv.style.transform=`scale(${z.toFixed(4)})`;
  c.save();c.scale(k,k);const a=ez(e/.4),g=c.createRadialGradient(q[0],q[1],u*.75,q[0],q[1],u*2.6);g.addColorStop(0,'rgba(30,10,18,0)');g.addColorStop(.45,`rgba(36,10,20,${.5*a})`);g.addColorStop(1,`rgba(30,8,16,${.82*a})`);c.fillStyle=g;c.fillRect(-W,-H,W*3,H*3);
