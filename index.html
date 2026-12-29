@@ -202,7 +202,12 @@ const LINES={
 9:{n:'9호선',c:'#B8A46A',b:.85,st:['개화','김포공항','공항시장','신방화','마곡나루','양천향교','가양','증미','등촌','염창','신목동','선유도','당산','국회의사당','여의도','샛강','노량진','노들','흑석','동작','구반포','신반포','고속터미널','사평','신논현','언주','선정릉','삼성중앙','봉은사','종합운동장','삼전','석촌고분','석촌','송파나루','한성백제','올림픽공원','둔촌오륜','중앙보훈병원'],ex:['개화','김포공항','마곡나루','가양','염창','당산','여의도','노량진','동작','고속터미널','신논현','선정릉','종합운동장','석촌','올림픽공원','중앙보훈병원']}};
 const HUB=new Set(['강남','잠실','고속터미널','신도림','사당','홍대입구','건대입구','왕십리','서울역','교대','선릉','삼성','종합운동장','역삼','영등포','구로','가산디지털단지','노량진','동작','당산','여의도','신논현','선정릉','이수','총신대입구','대림','온수','신촌','합정','성수','시청','종로3가','종각','동대문','동대문역사문화공원','청량리','신설동','창동','노원','도봉산','회기','부평','석촌','삼각지','충무로','혜화','수유','상봉','군자','철산','부천','용산','김포공항','마곡나루']),TERM=new Set(['개화','중앙보훈병원','장암','석남','당고개','오이도','소요산','인천']);
 const stList=()=>{const L=LINES[line];return expr&&L.ex?L.st.filter(n=>L.ex.includes(n)):L.st};
-const stn=i=>{const a=stList();return a[(((so+i)%a.length)+a.length)%a.length]};
+/* 판마다 시작 역과 방향이 다르다. 판 번호(RUN.id)로 정하므로 이어하기를 해도 같은 역에서 이어진다. 2호선은 순환, 나머지는 종점까지 20역(짧은 노선은 절반) 넘게 남은 곳에서 시작하고 종점에서 되돌아온다 */
+let soK=0;const soOf=id=>{let h=2166136261;for(const c of String(id))h=Math.imul(h^c.charCodeAt(0),16777619);h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;return h>>>0};
+const soPos=()=>{if(TUT||noSave)return 0;if(RUN)soK=soOf(RUN.id);const n=stList().length;if(line==2)return soK%n;const m=n-Math.min(20,n>>1),k=soK%(2*m);return k<m?k:n-1+k-m};
+const stn=i=>{const a=stList(),n=a.length;let k=so+i+soPos();if(line==2)return a[(k%n+n)%n];const p=2*(n-1);k=(k%p+p)%p;return a[k<n?k:p-k]};
+/* 지금 가는 방향의 종점 */
+const stEnd=()=>{const a=stList();return a[soPos()<a.length-1?a.length-1:0]};
 const stat=n=>HUB.has(n)?[2,2]:TERM.has(n)?[0,2]:[1,1];
 /* 실제로 갈아탈 수 있는 역 */
 const XFER=new Set('도봉산 창동 회룡 광운대 석계 회기 청량리 신설동 동묘앞 동대문 종로3가 시청 서울역 용산 노량진 대방 신길 신도림 온수 소사 부평 주안 인천 을지로3가 을지로4가 동대문역사문화공원 신당 왕십리 건대입구 잠실 종합운동장 선릉 강남 교대 사당 신림 대림 영등포구청 당산 합정 홍대입구 충정로 노원 성신여대입구 충무로 삼각지 이촌 동작 총신대입구 금정 초지 한대앞 오이도 태릉입구 상봉 군자 강남구청 논현 고속터미널 이수 보라매 가산디지털단지 부천종합운동장 부평구청 석남 김포공항 마곡나루 여의도 샛강 신논현 선정릉 석촌 올림픽공원'.split(' '));
@@ -356,7 +361,7 @@ function startRound(keep){diff=calc();ghosts=[];vilSeat=[];RR=rngFor('r'+rd+(kee
   if(P2)for(const k of['st','tT','bt','ta','tb','tt'])P2[1][k]=P2[0][k];
   BT0=Math.max(BG1,...L.filter(n=>packs(n)).map(n=>n.bt))}
  setMsg(keep?'문이 닫힙니다. 같은 칸에서 계속 노리세요.':`${stn(rd)}역 출발. 내릴 사람을 찾으세요.`+warnText()+(EV?' · '+EVN[EV].m:''));ntSet();
- if(state==='play'){const n2=stn(rd+1);if(rd===0&&!keep){const L2=LINES[line],ln=stList()[stList().length-1];say(`이 열차는 ${line==2?L2.n+' 순환':L2.n+(expr?' 급행':'')+' '+ln+'행'} 열차입니다. 다음 역은 ${n2}역입니다.`,1)}else{sfx('doorclose');say(`문이 닫힙니다. 다음 역은 ${n2}역입니다.`+(EV?' '+EVN[EV].v:''))}runSave()}}
+ if(state==='play'){const n2=stn(rd+1);if(rd===0&&!keep){const L2=LINES[line],ln=stEnd();say(`이 열차는 ${line==2?L2.n+' 순환':L2.n+(expr?' 급행':'')+' '+ln+'행'} 열차입니다. 다음 역은 ${n2}역입니다.`,1)}else{sfx('doorclose');say(`문이 닫힙니다. 다음 역은 ${n2}역입니다.`+(EV?' '+EVN[EV].v:''))}runSave()}}
 const DRK=.8;/* 취객이 움직이기 전 몸이 기우는 시간 */
 /* 밀치기 빌런의 길. 가운데 줄에 서 있는 나에게 그 역에서 아직 한 번도 못 밀었으면 빈칸으로 돌아오고, 다 막혔으면 승객과 자리를 바꾸며 온다. 밀렸을 때 갈 칸이 빈 쪽을 먼저 고른다 */
 function pshPath(v){const F=[[1,0],[-1,0],[0,1],[0,-1]],K=(x,y)=>x+y*C,ds={[K(v.x,v.y)]:0},pv={},q=[[v.x,v.y]],in3=(x,y)=>x>=1&&x<=3&&y>=0&&y<R,fr=(x,y)=>in3(x,y)&&(!at(x,y)||at(x,y)===v);
@@ -626,7 +631,7 @@ function runSave(next,miss){if(!RUN||TUT||state!=='play')return;const k=RUN.nw?1
 /* 아이템을 줍거나 쓰면 바로 저장(새로고침으로 되돌릴 수 없게) */
 const runItem=()=>{if(RUN)runSave(RUN.nx,RUN.ms)};
 /* 판을 닫는다(정산 직전·나가기). 이미 닫힌 판이면 false */
-function runEnd(){if(!RUN)return !!TUT;const id=RUN.id;if(!runMine())return false;const a=lsGet('subwayRunDone'),s=lsGet('subwayRun');lsSet('subwayRunDone',(Array.isArray(a)?a:[]).concat(id).slice(-30));if(s&&s.id===id){lsDel('subwayRun');lsDel('subwayRunS')}RUN=null;return true}
+function runEnd(){if(!RUN)return !!TUT;const id=RUN.id;soK=soOf(id);if(!runMine())return false;const a=lsGet('subwayRunDone'),s=lsGet('subwayRun');lsSet('subwayRunDone',(Array.isArray(a)?a:[]).concat(id).slice(-30));if(s&&s.id===id){lsDel('subwayRun');lsDel('subwayRunS')}RUN=null;return true}
 function runMsg(h,p){panel(`<h2>${h}</h2><p class="rnp">${p}</p><div class="sbt"><button class="mb" id="rnok">확인</button></div>`);ov.firstChild.classList.add('setc');ov.classList.add('setbg');$('rnok').onclick=showMenu}
 /* 저장된 판을 이 창으로 가져온다. 두 창이 함께 눌러도 마지막에 적은 창 하나만 이긴다 */
 async function runClaim(id){const s=runGet();if(!s||s.id!==id)return null;s.own=TAB;lsSet('subwayRun',s);await new Promise(f=>setTimeout(f,150));const q=runGet();return q&&q.id===id&&q.own===TAB?q:null}
