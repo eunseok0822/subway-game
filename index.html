@@ -389,6 +389,9 @@ function pusherGo(v){if(pgN!==npcs||pgR!==rd){pgN=npcs;pgR=rd;pgT=clock;pgD=fals
 /* 나를 한 칸 민다. 우산이면 막고, 뒤가 막혔으면 그대로. 밀렸으면 true */
 function shoved(dx,dy,p,s,v){const px=me.x+dx,py=me.y+dy;if(shieldN>0){shieldN=0;itSlot();runItem();toast('우산으로 막았어요!','ok');v.mv=clock+2;return false}
  if(!(px>=1&&px<=3&&py>=0&&py<R&&!at(px,py)))return false;me.x=px;me.y=py;hold=false;if(hdT>=0)hdT=clock;{const a=pshS;addS(p,2);p=pshS-a}WS.p++;toast(s+(p?' +'+p:''),'no');sfx('bad');buzz(40);return true}
+/* 손잡이 빌런: 승객이 내린 자리의 바로 옆 칸을 막고 있으면 가까운 빈칸(가운데 줄 먼저)으로 비켜선다. 내린 뒤에만 움직여서 누가 진짜인지는 안 드러난다 */
+function strapOff(q){const v=at(q.x<2?1:3,q.y);if(!v||v===me||v.sp!=='strap')return;let b=null,bs=99;for(let x=1;x<=3;x++)for(let y=0;y<R;y++){const o=at(x,y);if(x!==2&&(!at(x<2?0:4,y)||npcs.some(n=>n.seated&&n.lv&&n.y===y&&(n.x<2)===(x<2)))||o&&(o===me||o.v||o.sp||o.tk))continue;const e=Math.abs(x-v.x)+Math.abs(y-v.y)+(x===2?0:2)+(o?20:0);if(e<bs){bs=e;b=[x,y,o]}}
+ if(!b)return;if(b[2]){b[2].x=v.x;b[2].y=v.y}v.x=b[0];v.y=b[1]}
 const PSH=()=>line==9?8:3,DSH=6;/* 9호선은 세게 민다 */
 /* 취객: 갈 방향으로 0.8초 기울였다가 한 칸 비틀. 부딪히면 그쪽으로 한 칸 민다 */
 function stagger(v,g){const ok=(x,y)=>x>=1&&x<=3&&y>=0&&y<R;if(!v.nd){if(clock<(v.mv||0))return;const D=[[1,0],[-1,0],[0,1],[0,-1]].filter(d=>ok(v.x+d[0],v.y+d[1])),dx=me.x-v.x,dy=me.y-v.y,n=D.filter(d=>d[0]*dx+d[1]*dy>0);v.nd=!me.sit&&n.length&&Math.abs(dx)+Math.abs(dy)<=3&&g()<.6?n[g()*n.length|0]:D[g()*D.length|0];v.mv=clock+DRK;return}
@@ -673,7 +676,7 @@ function shoveV(o){let b=null,bs=2;for(let x=1;x<=3;x++)for(let y=0;y<R;y++){if(
 function move1(dx,dy,au){if(hold||state!=='play'||paused||loseT>0||TR||clock<stunU||(phase!=='run'&&phase!=='door'))return;const nx=me.x+dx,ny=me.y+dy;
  if(nx<0||ny<0||nx>=C||ny>=R)return;if(au&&isSeat(nx,ny))return;const o=at(nx,ny);if(!o&&isSeat(nx,ny)&&blocked(nx,ny))return;if(isPreg(nx,ny)&&(phase==='run'||TUT)){toast('임산부석은 비워 두는 자리예요','no');return}if(o){if(o.seated||me.sit)return;if((o.sp||o.v)&&!o.tk&&hasC('shove')&&shvR!==rd&&shoveV(o));else if(o.sp==='strap'){if(!au)toast('손잡이 빌런이 안 비켜요','no');return}else{o.x=me.x;o.y=me.y}}if(dx)me.dir=dx>0?1:-1;me.x=nx;me.y=ny;me.sit=isSeat(nx,ny);sfx('step');if(me.sit&&phase==='door')success();return true}
 function leave(n){npcs.splice(npcs.indexOf(n),1);{const l=doorL(n.x),a=aisle(n.x),g=Object.assign({},n,{px:n.x+(a-n.x)*.3,a:1,act:'pack',ox:0});walkOn(g,[[a,n.y],[l?1:3,4],[l?-.9:C-.1,4]],5);ghosts.push(g)}if(TUT)return;
- const seat={x:n.x,y:n.y};if(blocked(seat.x,seat.y))return;let b=null,bt=99;
+ const seat={x:n.x,y:n.y};strapOff(seat);if(blocked(seat.x,seat.y))return;let b=null,bt=99;
  npcs.forEach(s=>{if(s.seated||s.tk||s.sp==='strap')return;const d=Math.abs(s.x-seat.x)+Math.abs(s.y-seat.y);if(d<=(s.v?7:5)){const rt=(.45+d*(line==4?.385:.4)+(s.rj||0)*.5)*Math.max(.65,1.15-.25*diff)*(1-.3*Math.min(1,rd/25))*(s.v?.8:1)*(line==9||rd<(line==4?3:4)?1:.85);if(rt<bt){bt=rt;b=s}}});if(line==4&&wtS&&wtS[0]===seat.x&&wtS[1]===seat.y)bt+=.35;/* 4호선: 미리 옆에서 기다린 자리는 남들이 조금 늦게 움직인다 */
  if(b){b.tk=clock+bt;b.tg=seat;if(b.v){vilSeat.push({x:seat.x,y:seat.y,n:b});toast('가방맨이 자리를 노립니다','vi')}}}
 
